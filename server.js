@@ -18,7 +18,7 @@ if (process.env.TRUST_PROXY === "true" || process.env.TRUST_PROXY === "1") {
 app.use(
   cors({
     origin: [
-      "https://digital-wingss.netlify.app/contact",
+      "https://digital-wingss.netlify.app",
       "http://localhost:5173",
       "http://localhost:3000",
     ], // React dev servers

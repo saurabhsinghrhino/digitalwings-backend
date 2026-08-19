@@ -1,0 +1,19 @@
+{
+  "name": "digital-wings-server",
+  "version": "1.0.0",
+  "description": "DigitalWings Backend API",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^8.6.2",
+    "express-validator": "^7.1.0",
+    "nodemailer": "^9.0.5"
+  }
+}

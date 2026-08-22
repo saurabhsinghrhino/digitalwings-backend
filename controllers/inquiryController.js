@@ -1,5 +1,5 @@
 import { validationResult } from "express-validator";
-import transporter from "../config/mail.js";
+import { sendOwnerInquiryEmail, sendCustomerConfirmationEmail } from "../services/emailService.js";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -163,34 +163,36 @@ export const submitInquiry = async (req, res) => {
   `;
 
   try {
-    // Dispatch core inquiry notification to the Owner
-    await transporter.sendMail({
-      from: `"DigitalWings Inquiries" <${senderEmail}>`,
-      to: ownerEmail,
-      replyTo: email.trim(), // Allows owner to directly reply to customer email
-      subject: `New Inquiry — ${safeService} | DigitalWings`,
+    // Dispatch core inquiry notification to the Owner using Resend Service
+    await sendOwnerInquiryEmail({
+      name: safeName,
+      email: safeEmail,
+      phone: safePhone,
+      company: safeCompany,
+      service: safeService,
+      budget: safeBudget,
+      message,
       html: ownerHtmlContent,
     });
 
     console.log(
-      `[EMAIL SUCCESS] Inquiry sent successfully to owner inbox: ${ownerEmail}`,
+      `[EMAIL SUCCESS] Inquiry sent successfully to owner inbox: ${ownerEmail}`
     );
 
     // Asynchronously dispatch confirmation back to customer in a non-blocking try/catch
     try {
-      await transporter.sendMail({
-        from: `"DigitalWings" <${senderEmail}>`,
-        to: email.trim(),
-        subject: `We've Received Your Inquiry — DigitalWings`,
+      await sendCustomerConfirmationEmail({
+        name: safeName,
+        email: safeEmail,
         html: customerHtmlContent,
       });
       console.log(
-        `[EMAIL SUCCESS] Auto-confirmation dispatched to client: ${email}`,
+        `[EMAIL SUCCESS] Auto-confirmation dispatched to client: ${safeEmail}`
       );
     } catch (custError) {
       // Log warning but DO NOT fail primary API flow if customer auto-reply fails
       console.warn(
-        `[EMAIL WARNING] Customer confirmation failed: ${custError.message}`,
+        `[EMAIL WARNING] Customer confirmation failed: ${custError.message}`
       );
     }
 
@@ -201,8 +203,8 @@ export const submitInquiry = async (req, res) => {
     });
   } catch (error) {
     console.error(
-      "[EMAIL ERROR] Nodemailer failed to dispatch owner notification:",
-      error,
+      "[EMAIL ERROR] Resend service failed to dispatch owner notification:",
+      error
     );
 
     // Return a safe generic error response to client, hiding internal stack traces

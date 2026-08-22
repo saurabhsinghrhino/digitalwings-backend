@@ -15,13 +15,19 @@ if (process.env.TRUST_PROXY === "true" || process.env.TRUST_PROXY === "1") {
 }
 
 // Enable CORS for frontend requests
+const allowedOrigins = [
+  "https://digital-wingss.netlify.app",
+  "http://localhost:5173",
+  "http://localhost:3000"
+];
+
+if (process.env.FRONTEND_URL) {
+  allowedOrigins.push(process.env.FRONTEND_URL);
+}
+
 app.use(
   cors({
-    origin: [
-      "https://digital-wingss.netlify.app",
-      "http://localhost:5173",
-      "http://localhost:3000",
-    ], // React dev servers
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
     credentials: true,
   }),
@@ -38,5 +44,12 @@ app.get("/api/health", (req, res) => {
 });
 
 app.listen(PORT, () => {
+  console.log(`\n==================================================`);
   console.log(`DigitalWings Backend Server running on port ${PORT}`);
+  console.log(`--------------------------------------------------`);
+  console.log(`Email Provider: Resend`);
+  console.log(`Resend API Key: ${process.env.RESEND_API_KEY ? "Configured" : "Missing"}`);
+  console.log(`From Email:     ${process.env.RESEND_FROM_EMAIL || "Not configured"}`);
+  console.log(`Owner Email:    ${process.env.OWNER_EMAIL || "Not configured"}`);
+  console.log(`==================================================\n`);
 });

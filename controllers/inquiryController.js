@@ -1,18 +1,21 @@
-import { validationResult } from 'express-validator';
-import { sendOwnerInquiryEmail, sendCustomerConfirmationEmail } from '../services/emailService.js';
-import dotenv from 'dotenv';
+import { validationResult } from "express-validator";
+import {
+  sendOwnerInquiryEmail,
+  sendCustomerConfirmationEmail,
+} from "../services/emailService.js";
+import dotenv from "dotenv";
 
 dotenv.config();
 
 // Helper to escape HTML characters and prevent HTML/XSS injection in emails
 const escapeHtml = (text) => {
-  if (!text) return '';
+  if (!text) return "";
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 };
 
 export const submitInquiry = async (req, res) => {
@@ -23,7 +26,9 @@ export const submitInquiry = async (req, res) => {
     return res.status(400).json({
       success: false,
       message: firstError.msg,
-      errors: errors.array().map((err) => ({ field: err.path, message: err.msg })),
+      errors: errors
+        .array()
+        .map((err) => ({ field: err.path, message: err.msg })),
     });
   }
 
@@ -33,30 +38,31 @@ export const submitInquiry = async (req, res) => {
   const safeName = escapeHtml(name.trim());
   const safeEmail = escapeHtml(email.trim());
   const safePhone = escapeHtml(phone.trim());
-  const safeCompany = company ? escapeHtml(company.trim()) : 'N/A';
+  const safeCompany = company ? escapeHtml(company.trim()) : "N/A";
   const safeService = escapeHtml(service);
   const safeBudget = escapeHtml(budget);
-  const safeMessage = escapeHtml(message.trim()).replace(/\n/g, '<br />');
-  
+  const safeMessage = escapeHtml(message.trim()).replace(/\n/g, "<br />");
+
   // Resolve client IP and Frontend URL redirects safely
-  const safeIp = req.ip || 'N/A';
-  const frontendUrl = process.env.FRONTEND_URL || 'https://digital-wingss.netlify.app';
+  const safeIp = req.ip || "N/A";
+  const frontendUrl = process.env.FRONTEND_URL || "localhost:5173";
 
   // Format submission date and time (Kolkata standard time)
   const now = new Date();
-  const submittedDate = now.toLocaleDateString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
+  const submittedDate = now.toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   });
-  const submittedTime = now.toLocaleTimeString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
+  const submittedTime = now.toLocaleTimeString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 
-  const ownerEmail = process.env.OWNER_EMAIL || 'officiallydigitalwings@gmail.com';
+  const ownerEmail =
+    process.env.OWNER_EMAIL || "officiallydigitalwings@gmail.com";
 
   // 1. Compile HTML template for the Agency Owner Notification (Clean responsive HTML table)
   const ownerHtmlContent = `
@@ -194,12 +200,12 @@ export const submitInquiry = async (req, res) => {
 
   let ownerEmailSuccess = false;
   let customerEmailSuccess = false;
-  let ownerErrorMsg = '';
-  let customerErrorMsg = '';
+  let ownerErrorMsg = "";
+  let customerErrorMsg = "";
 
   // 1. Dispatch core notification email to Owner (Failure blocks response)
   try {
-    console.log('[RESEND] Sending owner inquiry email...');
+    console.log("[RESEND] Sending owner inquiry email...");
     const ownerData = await sendOwnerInquiryEmail({
       name: safeName,
       email: safeEmail,
@@ -220,7 +226,7 @@ export const submitInquiry = async (req, res) => {
   // 2. Dispatch receipt confirmation email to Customer (Failure logged but doesn't block client response)
   if (ownerEmailSuccess) {
     try {
-      console.log('[RESEND] Sending customer confirmation...');
+      console.log("[RESEND] Sending customer confirmation...");
       const customerData = await sendCustomerConfirmationEmail({
         name: safeName,
         email: safeEmail,
@@ -230,7 +236,9 @@ export const submitInquiry = async (req, res) => {
       customerEmailSuccess = true;
     } catch (err) {
       customerErrorMsg = err.message;
-      console.error(`[RESEND ERROR] Customer confirmation failed: ${err.message}`);
+      console.error(
+        `[RESEND ERROR] Customer confirmation failed: ${err.message}`,
+      );
     }
   }
 
@@ -239,17 +247,19 @@ export const submitInquiry = async (req, res) => {
     // Return appropriate server error if Resend request failed completely to notify the owner
     return res.status(500).json({
       success: false,
-      error: 'EMAIL_DELIVERY_FAILED',
-      message: "We couldn't send your inquiry right now. Please try again later.",
-      details: ownerErrorMsg
+      error: "EMAIL_DELIVERY_FAILED",
+      message:
+        "We couldn't send your inquiry right now. Please try again later.",
+      details: ownerErrorMsg,
     });
   }
 
   // Return success response to the client
   return res.status(200).json({
     success: true,
-    message: "Thank you for contacting DigitalWings. We've received your requirements and our team will get back to you shortly.",
+    message:
+      "Thank you for contacting DigitalWings. We've received your requirements and our team will get back to you shortly.",
     customerConfirmationSent: customerEmailSuccess,
-    customerConfirmationError: customerErrorMsg || null
+    customerConfirmationError: customerErrorMsg || null,
   });
 };

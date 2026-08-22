@@ -42,7 +42,7 @@ export const sendOwnerInquiryEmail = async ({
   html,
 }) => {
   const to = ownerEmail || "officiallydigitalwings@gmail.com";
-  const from = fromEmail || "DigitalWings <hello@yourverifieddomain.com>";
+  const from = fromEmail || "officiallydigitalwings@gmail.com";
 
   if (!resend) {
     console.log("\x1b[36m%s\x1b[0m", "--- MOCK EMAIL TO OWNER ---");
@@ -73,7 +73,7 @@ export const sendOwnerInquiryEmail = async ({
  * Dispatches an inquiry receipt auto-confirmation back to the client
  */
 export const sendCustomerConfirmationEmail = async ({ name, email, html }) => {
-  const from = fromEmail || "DigitalWings <hello@yourverifieddomain.com>";
+  const from = fromEmail || "officiallydigitalwings@gmail.com";
   const replyTo = ownerEmail || "officiallydigitalwings@gmail.com";
 
   if (!resend) {
